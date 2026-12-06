@@ -17,7 +17,7 @@ Migration `003_instant_email_outbox.sql` creates the outbox in the dedicated Ins
 
 The brief route uses Next.js `after()` to send after returning the success response. A failed email never undoes a successful signup. Each message has independent status and a two-minute lease. A deterministic Resend idempotency key handles lost responses; successful provider IDs are retained.
 
-The `instant-signup-email-retry` Vercel Schedule targets the protected POST `/api/instant/email-retry/` every 15 minutes, with the Hobby plan's 15-minute jitter. It catches failed sends and expired worker leases without requiring the customer to return. `CRON_SECRET` must be a production-only secret of at least 32 characters. The API returns counts only; it never returns recipient data or email contents.
+There is no Vercel Schedule: it used up the Hobby plan's 5,000 monthly Schedule Firings, so it was removed. Emails are sent when the brief is submitted. To retry failed sends or expired worker leases, call the protected POST `/api/instant/email-retry/` manually with `Authorization: Bearer $CRON_SECRET`. `CRON_SECRET` must be a production-only secret of at least 32 characters. The API returns counts only; it never returns recipient data or email contents.
 
 Transient errors back off; permanent provider rejections become `failed`. After twelve attempts, or before the provider's 24-hour idempotency window can expire, uncertain messages become `needs_review` rather than risking duplicate delivery. These states emit an `instant-email: attention required` error. Operators can inspect outbox metadata and the Resend message history before any manual retry; never reset an uncertain old send without checking whether it was accepted.
 
