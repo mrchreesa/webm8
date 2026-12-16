@@ -8,4 +8,13 @@ export function middleware(request: NextRequest) {
   url.pathname = requestInstantMarket(request.headers) === "US" ? "/instant/us/" : "/instant/";
   return NextResponse.rewrite(url);
 }
-export const config = { matcher: ["/", "/instant/:path*"] };
+export const config = {
+  matcher: [
+    {
+      source: "/",
+      // Agency domains can serve the static homepage without market routing.
+      missing: [{ type: "host", value: "(?:(?:www\\.)?webm8agency\\.com|webm8\\.vercel\\.app)" }],
+    },
+    "/instant/:path*",
+  ],
+};
